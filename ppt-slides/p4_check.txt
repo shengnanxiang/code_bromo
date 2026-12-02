@@ -1,0 +1,51 @@
+Total slides: 18
+=== P4 新内容检查 ===
+  [PASS] 引入句（想试试/认真起来）
+  [PASS] 主力卡标题「复古数码玩家」
+  [PASS] 主力标签
+  [PASS] 主力卡-钱包投票（CCD/拍立得/半格）
+  [PASS] 主力卡-不为参数表付费
+  [PASS] 主力卡-生活场景句
+  [PASS] 次要卡「从胶片退坑的人」
+  [PASS] 次要标签
+  [PASS] 次要卡-节奏保留论证
+  [PASS] 灰色小注-排除硬核玩家
+  [PASS] 分析面板标题
+  [PASS] 面板副标题（同一波需求，动机分层）
+  [PASS] 面板-需求同源
+  [PASS] 面板-动机分层
+  [PASS] 面板-增量所在-存量升级
+  [PASS] 面板-增量所在-价位补位
+  [PASS] 底部礼品行
+=== P4 删除项检查 ===
+  [PASS] 旧引入句已删除
+  [PASS] 胶片爱好者卡已删除
+  [PASS] 俏皮话-胶片的灵魂已删除
+  [PASS] 俏皮话-送得出手已删除
+  [PASS] 场景胶囊-citywalk已删除
+  [PASS] 场景胶囊-旅行随拍已删除
+  [PASS] 场景胶囊-纪念日记录已删除
+=== P6 结论条微调 ===
+  [PASS] 结论条末尾追加"用户同源、动机分层"
+=== 全局 ===
+  Images embedded: 15 (expect 15)
+  [PASS] No placeholders
+=== 每页概览 ===
+  Slide  1:  8 texts | Bromo
+  Slide  2: 22 texts | Bromo
+  Slide  3: 12 texts | Bromo 是什么
+  Slide  4: 22 texts | 谁会买 Bromo
+  Slide  5: 14 texts | 四大核心价值
+  Slide  6: 26 texts | 与 AiKen 的对比——从品类入门到质感升级
+  Slide  7:  7 texts | 04
+  Slide  8: 10 texts | 外观形态——先在物理上成立，再谈数码
+  Slide  9: 12 texts | 开关 + 过片拨杆——胶片机的心跳
+  Slide 10: 14 texts | 快门——半按，是对画面的郑重其事
+  Slide 11: 22 texts | 换卷弹钮 + 风格拨轮——一个零件，三种身份
+  Slide 12: 14 texts | 数字胶卷——36 张的节制，揭晓的期待
+  Slide 13: 15 texts | 弹出式氙气闪光灯——夜晚的开场仪式
+  Slide 14: 14 texts | 旁轴取景——一只眼睛的专注
+  Slide 15: 12 texts | 软件沿用说明——工程重心清晰
+  Slide 16: 10 texts | ¥1299，买的是什么
+  Slide 17: 17 texts | 附录 · 研发关键参数速查
+  Slide 18: 13 texts | 请求立项评审通过

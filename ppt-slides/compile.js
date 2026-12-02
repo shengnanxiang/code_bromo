@@ -82,7 +82,7 @@ function createSlide01(pres, theme) {
   });
 
   // 副标题
-  slide.addText("以经典胶片机的质感与节奏，让人重新认真拍照", {
+  slide.addText("完整保留经典胶片机的质感与节奏", {
     x: 0.5, y: 3.3, w: 3.5, h: 0.6,
     fontSize: 14, fontFace: CN_FONT,
     color: "999999", bold: false,
@@ -199,7 +199,7 @@ function createSlide03(pres, theme) {
   });
 
   // 大字定义
-  slide.addText("「一台以经典胶片机的质感与节奏，让人重新认真拍照的复古数码相机。」", {
+  slide.addText("「一台完整保留经典胶片机质感与节奏的复古数码相机。」", {
     x: 0.5, y: 1.2, w: 9.0, h: 1.2,
     fontSize: 22, fontFace: CN_FONT,
     color: theme.secondary, bold: false,
@@ -242,7 +242,7 @@ function createSlide03(pres, theme) {
   });
 
   // 底部收束句
-  slide.addText("AiKen 定义了\"便捷的复古数码\"，Bromo 定义\"有仪式感的复古数码\"。", {
+  slide.addText("AiKen 是\"便捷的复古数码\"，Bromo 是\"有仪式感的复古数码\"。", {
     x: 0.5, y: 5.0, w: 9.0, h: 0.4,
     fontSize: 14, fontFace: CN_FONT,
     color: theme.primary, bold: true,
@@ -252,11 +252,12 @@ function createSlide03(pres, theme) {
   addPageBadge(slide, pres, theme);
 }
 
-// ===================== P4 目标用户与场景 =====================
+// ===================== P4 目标用户与场景（重做版）====================
 function createSlide04(pres, theme) {
   const slide = pres.addSlide();
   slide.background = { color: theme.bg };
 
+  // 标题
   slide.addText("谁会买 Bromo", {
     x: 0.5, y: 0.4, w: 9.0, h: 0.6,
     fontSize: 36, fontFace: CN_FONT,
@@ -264,77 +265,164 @@ function createSlide04(pres, theme) {
     align: "left", valign: "middle"
   });
 
-  // 场景引入（斜体）
-  slide.addText("它不是参数最强的相机，但会是口袋里最有性格的一台。", {
-    x: 0.5, y: 1.0, w: 9.0, h: 0.4,
+  // 引入句（斜体置顶）
+  slide.addText("AiKen 卖给入门尝鲜的人，Bromo 卖给对品质与质感要求更高、也愿意为此买单的人。", {
+    x: 0.5, y: 1.0, w: 9.0, h: 0.35,
     fontSize: 14, fontFace: CN_FONT,
     color: "888888", bold: false, italic: true,
     align: "left", valign: "middle"
   });
 
-  // 三栏卡片
-  const cards = [
-    { title: "胶片爱好者", tag: "存量换机", line1: "懂胶片的好，也懂胶片的贵与慢。", line2: "Bromo 给他们熟悉的全部仪式，免去每卷冲扫的费用与两周的等待——胶片的灵魂，数码的身体。" },
-    { title: "复古数码玩家", tag: "增量主力", line1: "要颜值、要个性、要出片能发。", line2: "Bromo 是\"能天天带出门的胶片机\"：1 秒开机、0 基础上手、多张拼贴直出即可分享。" },
-    { title: "礼品场景", tag: "情绪溢价", line1: "送礼的人要\"送得出手\"，收礼的人要\"拿得出手\"。", line2: "¥1299 位于黄金礼品价位带：开箱有质感、上手零门槛、每一卷都有故事。" }
+  // === 左栏：主力人群卡（视觉最重，暖橙左边框）===
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    x: 0.5, y: 1.5, w: 5.1, h: 2.3,
+    fill: { color: "FFFFFF" },
+    rectRadius: 0.08
+  });
+  // 左边框强调
+  slide.addShape(pres.shapes.RECTANGLE, {
+    x: 0.5, y: 1.5, w: 0.08, h: 2.3,
+    fill: { color: theme.accent }
+  });
+  // 标签
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    x: 4.8, y: 1.6, w: 0.6, h: 0.25,
+    fill: { color: theme.accent },
+    rectRadius: 0.125
+  });
+  slide.addText("主力", {
+    x: 4.8, y: 1.6, w: 0.6, h: 0.25,
+    fontSize: 10, fontFace: CN_FONT,
+    color: "FFFFFF", bold: true,
+    align: "center", valign: "middle"
+  });
+  // 标题
+  slide.addText("复古数码玩家", {
+    x: 0.7, y: 1.55, w: 4.0, h: 0.3,
+    fontSize: 16, fontFace: CN_FONT,
+    color: theme.primary, bold: true,
+    align: "left", valign: "middle"
+  });
+  // 正文四段
+  const mainTexts = [
+    "被胶片审美吸引、却生活在数码工作流里的人：要氛围感直出，也要开机即拍的省心；照片的终点是分享，不是存档。",
+    "这波审美已经用钱包投过票——CCD 相机、拍立得、半格胶片机的持续热销，是同一需求的消费外溢。",
+    "他们看重的不是参数表，而是审美与体验——¥1299 的定价逻辑，建立在这群人的消费习惯上。",
+    "带它出门的理由也很日常——街角、朋友、一卷 36 张的周末。"
   ];
-
-  cards.forEach((card, i) => {
-    const x = 0.5 + i * 3.1;
-    const y = 1.6;
-
-    slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-      x: x, y: y, w: 2.9, h: 2.8,
-      fill: { color: "FFFFFF" },
-      rectRadius: 0.08
-    });
-
-    slide.addText(card.title, {
-      x: x + 0.15, y: y + 0.15, w: 2.6, h: 0.35,
-      fontSize: 16, fontFace: CN_FONT,
-      color: theme.accent, bold: true,
-      align: "left", valign: "middle"
-    });
-
-    slide.addText(card.tag, {
-      x: x + 0.15, y: y + 0.5, w: 2.6, h: 0.25,
-      fontSize: 11, fontFace: CN_FONT,
-      color: "999999", bold: false,
-      align: "left", valign: "middle"
-    });
-
-    slide.addText(card.line1, {
-      x: x + 0.15, y: y + 0.85, w: 2.6, h: 0.5,
-      fontSize: 12, fontFace: CN_FONT,
-      color: theme.primary, bold: true,
-      align: "left", valign: "top"
-    });
-
-    slide.addText(card.line2, {
-      x: x + 0.15, y: y + 1.4, w: 2.6, h: 1.2,
-      fontSize: 11, fontFace: CN_FONT,
+  mainTexts.forEach((t, i) => {
+    slide.addText(t, {
+      x: 0.7, y: 1.9 + i * 0.38, w: 4.7, h: 0.35,
+      fontSize: 10, fontFace: CN_FONT,
       color: theme.secondary, bold: false,
       align: "left", valign: "top"
     });
   });
 
-  // 底部高频场景条
-  const scenes = ["周末 citywalk", "旅行随拍", "朋友聚会", "纪念日记录"];
-  let sceneX = 1.5;
-  scenes.forEach((scene) => {
-    const w = scene.length <= 6 ? 1.3 : 1.8;
-    slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-      x: sceneX, y: 4.7, w: w, h: 0.3,
-      fill: { color: theme.light },
-      rectRadius: 0.15
+  // === 左栏下方：次要转化卡（弱化处理）===
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    x: 0.5, y: 3.95, w: 5.1, h: 1.05,
+    fill: { color: "FAFAF8" },
+    rectRadius: 0.06
+  });
+  // 标签
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    x: 4.8, y: 4.05, w: 0.6, h: 0.2,
+    fill: { color: "d4d0c8" },
+    rectRadius: 0.1
+  });
+  slide.addText("次要转化", {
+    x: 4.8, y: 4.05, w: 0.6, h: 0.2,
+    fontSize: 9, fontFace: CN_FONT,
+    color: "666666", bold: true,
+    align: "center", valign: "middle"
+  });
+  // 标题
+  slide.addText("从胶片退坑的人", {
+    x: 0.7, y: 4.02, w: 3.0, h: 0.25,
+    fontSize: 13, fontFace: CN_FONT,
+    color: theme.primary, bold: true,
+    align: "left", valign: "middle"
+  });
+  // 正文
+  slide.addText("拍过胶片、因成本与周期退坑：一卷加冲扫动辄上百元、等片以周计，退坑是理性选择。他们怀念的不是底片，而是节奏——36 张的节制、拨杆的手感、等待揭晓的悬念——而节奏正是 Bromo 完整保留、且零耗材成本的部分。", {
+    x: 0.7, y: 4.28, w: 4.7, h: 0.44,
+    fontSize: 9, fontFace: CN_FONT,
+    color: theme.secondary, bold: false,
+    align: "left", valign: "top"
+  });
+  // 灰色小注（排除注）
+  slide.addText("仍在活跃拍摄的硬核胶片玩家不在目标用户内：他们要的是真底片，Bromo 不假装提供。", {
+    x: 0.7, y: 4.74, w: 4.7, h: 0.22,
+    fontSize: 8, fontFace: CN_FONT,
+    color: "AAAAAA", bold: false, italic: true,
+    align: "left", valign: "top"
+  });
+
+  // === 右栏：分析面板（与 AiKen 的用户关系）===
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+    x: 5.8, y: 1.5, w: 3.7, h: 3.35,
+    fill: { color: "F5F0EA" },
+    rectRadius: 0.08
+  });
+  // 面板标题
+  slide.addText("与 AiKen 的用户关系", {
+    x: 6.0, y: 1.65, w: 3.3, h: 0.3,
+    fontSize: 13, fontFace: CN_FONT,
+    color: theme.primary, bold: true,
+    align: "left", valign: "middle"
+  });
+  // 副标题
+  slide.addText("同一波需求，动机分层", {
+    x: 6.0, y: 1.95, w: 3.3, h: 0.25,
+    fontSize: 11, fontFace: CN_FONT,
+    color: theme.accent, bold: true,
+    align: "left", valign: "middle"
+  });
+
+  // 三个小标题块
+  const panelItems = [
+    {
+      title: "需求同源",
+      y: 2.25,
+      body: "Bromo 不是在开辟新市场。\"复古数码\"的需求真实性已由 AiKen 验证，Bromo 面对的是同一波需求的再分层——市场教育与认知成本已被摊薄。"
+    },
+    {
+      title: "动机分层",
+      y: 3.05,
+      body: "AiKen 满足入门尝鲜——便捷、低价、够用；Bromo 面向对品质与质感要求更高、也愿意为此付费的用户。¥600 的差价买到的，是更完整的机械操作与拍摄仪式——这是两个产品之间真实、可感知的差异。"
+    },
+    {
+      title: "增量所在",
+      y: 3.95,
+      body: "存量升级：AiKen 老用户玩得越深、越想要质感，升级换机需求自然产生。\n价位补位：¥1000–1500 价位带长期缺少\"够质感\"的复古数码，审美要求更高、预算更足的用户此前无处安放。"
+    }
+  ];
+
+  panelItems.forEach((item) => {
+    const y = item.y;
+    // 小标题
+    slide.addText(item.title, {
+      x: 6.0, y: y, w: 3.3, h: 0.25,
+      fontSize: 11, fontFace: CN_FONT,
+      color: theme.accent, bold: true,
+      align: "left", valign: "middle"
     });
-    slide.addText(scene, {
-      x: sceneX, y: 4.7, w: w, h: 0.3,
-      fontSize: 10, fontFace: CN_FONT,
-      color: theme.primary, bold: false,
-      align: "center", valign: "middle"
+    // 正文
+    slide.addText(item.body, {
+      x: 6.0, y: y + 0.25, w: 3.3, h: 0.6,
+      fontSize: 9, fontFace: CN_FONT,
+      color: theme.secondary, bold: false,
+      align: "left", valign: "top"
     });
-    sceneX += w + 0.2;
+  });
+
+  // === 底部细条：礼品通路 ===
+  slide.addText("另一条自然通路是礼品：¥1299 处于数码礼品的心理价位带，开箱质感与上手零门槛，使其成为节日送礼的差异化选项。", {
+    x: 0.5, y: 4.95, w: 9.0, h: 0.3,
+    fontSize: 10, fontFace: CN_FONT,
+    color: "999999", bold: false,
+    align: "left", valign: "middle"
   });
 
   addPageBadge(slide, pres, theme);
@@ -467,7 +555,7 @@ function createSlide06(pres, theme) {
     fill: { color: theme.accent },
     rectRadius: 0.05
   });
-  slide.addText("AiKen 已验证\"复古数码\"的真实需求；Bromo 以完整胶片仪式感承接升级需求，客单价 ¥699 → ¥1299（+86%），把品类从入门款抬升到质感款。", {
+  slide.addText("AiKen 已验证\"复古数码\"的真实需求；Bromo 以完整胶片仪式感承接升级需求，客单价 ¥699 → ¥1299（+86%），把产品线从入门款扩展到质感款——用户同源、动机分层。", {
     x: 0.7, y: conclusionY, w: 8.6, h: 0.6,
     fontSize: 12, fontFace: CN_FONT,
     color: "FFFFFF", bold: true,
@@ -1264,7 +1352,7 @@ function createSlide16(pres, theme) {
     align: "left", valign: "middle"
   });
 
-  slide.addText("同价位买得到的\"复古外观\"很多；买得到的\"机械仪式感\"，只有这一台。", {
+  slide.addText("同价位买得到的\"复古外观\"很多；把\"操作复古\"做完整的，目前只有 Bromo。", {
     x: 0.5, y: 0.9, w: 9.0, h: 0.35,
     fontSize: 12, fontFace: CN_FONT,
     color: "888888", bold: false, italic: true,
@@ -1427,7 +1515,7 @@ function createSlide18(pres, theme) {
   });
 
   // 收束语
-  slide.addText("让认真拍照这件事，重新值得被认真对待。", {
+  slide.addText("把经典胶片机的质感与节奏，完整带进数码时代。", {
     x: 0.5, y: 3.8, w: 9.0, h: 0.6,
     fontSize: 22, fontFace: CN_FONT,
     color: theme.primary, bold: true,
@@ -1465,6 +1553,6 @@ createSlide17(pres, theme);
 createSlide18(pres, theme);
 
 // 输出
-const outputPath = path.join(__dirname, '..', 'Bromo产品定义介绍.pptx');
+const outputPath = path.join(__dirname, '..', 'Bromo产品定义介绍_v3.pptx');
 pres.writeFile({ fileName: outputPath });
 console.log('PPT generated:', outputPath);

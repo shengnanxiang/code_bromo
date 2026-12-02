@@ -1,0 +1,52 @@
+Total slides: 18
+=== 10 处改动落实检查 ===
+  [PASS] 1. P1 副标题
+  [PASS] 2. P3 定义句
+  [PASS] 3. P3 收束句(AiKen是)
+  [PASS] 4. P4 引入句
+  [PASS] 5. P4 主力卡(看重的不是)
+  [PASS] 6. P4 动机分层块
+  [PASS] 6b. P4 动机分层(¥600差价)
+  [PASS] 6c. P4 动机分层(真实可感知)
+  [PASS] 7. P6 结论条(产品线扩展)
+  [PASS] 8. P16(操作复古做完整)
+  [PASS] 9. P18 收束语
+=== 旧表述删除检查 ===
+  [PASS] P1 旧副标题已删
+  [PASS] P3 旧定义句已删
+  [PASS] P3 "定义了"已删
+  [PASS] P4 旧引入句已删
+  [PASS] P4 "差别不在人群收入"已删
+  [PASS] P4 "对得起认真"已删
+  [PASS] P4 "不为参数表付费"已删
+  [PASS] P6 "品类从入门款抬升"已删
+  [PASS] P16 "机械仪式感只有这一台"已删
+  [PASS] P18 旧收束语已删
+=== 全稿"认真"语族残留复查 ===
+  [PASS] "认真起来" 无残留
+  [PASS] "重新认真" 无残留
+  [PASS] "对得起认真" 无残留
+  [PASS] "值得被认真对待" 无残留
+  [PASS] 全稿已无"认真"字样
+=== 全局完整性 ===
+  Images embedded: 15 (expect 15)
+  [PASS] No placeholders
+=== 每页概览 ===
+  Slide  1:  8 texts | Bromo
+  Slide  2: 22 texts | Bromo
+  Slide  3: 12 texts | Bromo 是什么
+  Slide  4: 22 texts | 谁会买 Bromo
+  Slide  5: 14 texts | 四大核心价值
+  Slide  6: 26 texts | 与 AiKen 的对比——从品类入门到质感升级
+  Slide  7:  7 texts | 04
+  Slide  8: 10 texts | 外观形态——先在物理上成立，再谈数码
+  Slide  9: 12 texts | 开关 + 过片拨杆——胶片机的心跳
+  Slide 10: 14 texts | 快门——半按，是对画面的郑重其事
+  Slide 11: 22 texts | 换卷弹钮 + 风格拨轮——一个零件，三种身份
+  Slide 12: 14 texts | 数字胶卷——36 张的节制，揭晓的期待
+  Slide 13: 15 texts | 弹出式氙气闪光灯——夜晚的开场仪式
+  Slide 14: 14 texts | 旁轴取景——一只眼睛的专注
+  Slide 15: 12 texts | 软件沿用说明——工程重心清晰
+  Slide 16: 10 texts | ¥1299，买的是什么
+  Slide 17: 17 texts | 附录 · 研发关键参数速查
+  Slide 18: 13 texts | 请求立项评审通过

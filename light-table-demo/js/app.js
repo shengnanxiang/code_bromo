@@ -31,6 +31,8 @@
   const btnReset = document.getElementById('btn-reset');
   const btnClear = document.getElementById('btn-clear');
   const btnSound = document.getElementById('btn-sound');
+  const btnPrint = document.getElementById('btn-print');
+  const printedPhoto = document.getElementById('printed-photo');
 
   // ══════════════════════════════════════════════
   // 常量
@@ -61,7 +63,7 @@
     lampPhase: 'off',       // off | on | turning-off
     everLit: false,         // 是否曾点亮过（首次点亮触发摆卷落位动画）
     soundOn: true,
-    selected: new Set(),    // 选中的画面格编号（1~6）
+    selected: null,         // 当前选中的画面格编号（1~6），null 表示未选（单选）
     scale: FIXED_SCALE, panX: 0, panY: 0,
     // 拖拽
     drag: null,             // { strip, x0, y0, mmX, mmY, rot, center, ang0, moved }
@@ -341,6 +343,7 @@
     state.strips = Film.createAllStrips(TOTAL_FRAMES, stage);
     layoutStrips();
     bindEvents();
+    updateStatus();          // 初始化打印按钮禁用态
     updateStageTransform();  // 应用固定最大档 scale
     /* sbMode.textContent = '灯灭'; */
   }
@@ -352,6 +355,7 @@
     btnLamp.addEventListener('click', toggleLamp);
     btnReset.addEventListener('click', resetLayout);
     btnClear.addEventListener('click', clearSelection);
+    btnPrint.addEventListener('click', printSelected);
     btnSound.addEventListener('click', () => {
       const on = Sound.toggle();
       btnSound.classList.toggle('active', on);
@@ -388,6 +392,7 @@
       case 'r': resetLayout(); break;
       case 's': { const on = Sound.toggle(); btnSound.classList.toggle('active', on); break; }
       case 'escape': clearSelection(); break;
+      case 'p': printSelected(); break;
       case '0': state.scale = FIXED_SCALE; state.panX = 0; state.panY = 0; updateStageTransform(); break;
     }
   }
@@ -490,12 +495,15 @@
     const frame = e.target.closest('.frame');
     if (!frame) return;
 
-    frame.classList.toggle('selected');
     const no = parseInt(frame.dataset.frameIndex, 10) + 1;
-    if (frame.classList.contains('selected')) {
-      state.selected.add(no);
+    // 单选：点已选中的则取消，点别的则换选（清除其他选中）
+    if (state.selected === no) {
+      frame.classList.remove('selected');
+      state.selected = null;
     } else {
-      state.selected.delete(no);
+      document.querySelectorAll('.frame.selected').forEach(f => f.classList.remove('selected'));
+      frame.classList.add('selected');
+      state.selected = no;
     }
     updateStatus();
   }
@@ -529,9 +537,22 @@
   }
 
   function clearSelection() {
-    state.selected.clear();
+    state.selected = null;
     document.querySelectorAll('.frame.selected').forEach(f => f.classList.remove('selected'));
     updateStatus();
+  }
+
+  // ── 打印选中照片：相纸从打印机上方缓缓吐出 ──
+  function printSelected() {
+    if (state.selected === null) return;
+    const index = state.selected - 1;   // 画面格编号 → 图片索引
+    const img = printedPhoto.querySelector('img');
+    img.src = Film.imageUrl(index);
+    printedPhoto.classList.toggle('vertical', Film.isVertical(index));
+    // 重置动画后重新触发（每次点击都重新吐纸）
+    printedPhoto.classList.remove('printing');
+    void printedPhoto.offsetWidth;
+    printedPhoto.classList.add('printing');
   }
 
   function updateStageTransform() {
@@ -539,16 +560,10 @@
   }
 
   function updateStatus() {
-    const n = state.selected.size;
-    if (n === 0) {
-      /* sbCount.textContent = '已选 0 张'; */
-    } else {
-      const list = [...state.selected].sort((a, b) => a - b);
-      const shown = list.length > 8
-        ? list.slice(0, 8).join('、') + '…'
-        : list.join('、');
-      /* sbCount.textContent = `已选 ${n} 张（${shown}）`; */
-    }
+    // 打印按钮：未选中时禁用，选中时高亮可用
+    const hasSelection = state.selected !== null;
+    btnPrint.disabled = !hasSelection;
+    btnPrint.classList.toggle('ready', hasSelection);
   }
 
   // ══════════════════════════════════════════════

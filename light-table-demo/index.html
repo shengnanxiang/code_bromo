@@ -11,6 +11,13 @@
 
   <!-- v8：场景从暗房改为复古实木桌面，room-grain 颗粒层已移除 -->
 
+  <!-- ===================== 桌面左侧：散落的冲洗照片 ===================== -->
+  <div class="loose-prints" aria-hidden="true">
+    <div class="loose-print print-v print-1"><img src="photos/02.jpg" alt=""></div>
+    <div class="loose-print print-h print-2"><img src="photos/03.jpg" alt=""></div>
+    <div class="loose-print print-h print-3"><img src="photos/06.jpg" alt=""></div>
+  </div>
+
   <!-- ===================== 观片台本体 ===================== -->
   <main id="table" aria-label="Bromo 观片台">
     <div id="stage">
@@ -32,8 +39,12 @@
   <!-- ===================== 照片打印机（桌面右侧，竖放） ===================== -->
   <div id="printer" aria-hidden="true">
     <img src="images/n1.png" alt="Bromo 照片打印机">
-    <!-- 出纸口（后续打印交互：选中底片后从上方慢慢吐出照片） -->
+    <!-- 出纸口：照片从此处向上吐出 -->
     <div id="print-slot"></div>
+    <!-- 打印出的照片：从出纸口缓缓吐出 -->
+    <div id="printed-photo" class="printed-photo">
+      <img src="" alt="">
+    </div>
   </div>
 
   <!-- ===================== 工具栏 ===================== -->
@@ -51,6 +62,9 @@
       </button>
       <button id="btn-clear" type="button" title="清空选片 (Esc)" aria-label="清空选片">
         <svg viewBox="0 0 24 24" class="ic"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+      <button id="btn-print" type="button" title="打印选中照片 (P)" aria-label="打印选中照片" disabled>
+        <svg viewBox="0 0 24 24" class="ic"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2M6 14h12v7H6z"/></svg>
       </button>
     </div>
   </nav>

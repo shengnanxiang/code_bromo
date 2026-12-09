@@ -192,6 +192,7 @@
     createStrip,
     createAllStrips,
     imageUrl,
+    isVertical: (index) => VERTICAL_FRAMES.has(index),
   };
 
 })(window);

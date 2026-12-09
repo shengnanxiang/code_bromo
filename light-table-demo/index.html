@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bromo 观片台 · Light Table</title>
+  <meta name="description" content="Bromo 观片台网页 Demo">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- v8：场景从暗房改为复古实木桌面，room-grain 颗粒层已移除 -->
+
+  <!-- ===================== 观片台本体 ===================== -->
+  <main id="table" aria-label="Bromo 观片台">
+    <div id="stage">
+      <!-- 底片条带由 JS 按 135 真实规格生成 -->
+    </div>
+
+    <!-- 灯光层 -->
+    <div class="lamp-layer lamp-warm"     aria-hidden="true"></div>
+    <div class="lamp-layer lamp-bloom"    aria-hidden="true"></div>
+    <div class="lamp-layer lamp-warmth"   aria-hidden="true"></div>
+    <div class="lamp-layer lamp-tubes"    aria-hidden="true"></div>
+    <div class="lamp-layer lamp-grain"    aria-hidden="true"></div>
+    <div class="lamp-layer lamp-vignette" aria-hidden="true"></div>
+
+    <!-- 黑暗遮罩 -->
+    <div class="table-veil" aria-hidden="true"></div>
+  </main>
+
+  <!-- ===================== 照片打印机（桌面右侧，竖放） ===================== -->
+  <div id="printer" aria-hidden="true">
+    <img src="images/n1.png" alt="Bromo 照片打印机">
+    <!-- 出纸口（后续打印交互：选中底片后从上方慢慢吐出照片） -->
+    <div id="print-slot"></div>
+  </div>
+
+  <!-- ===================== 工具栏 ===================== -->
+  <nav id="toolbar" aria-label="观片台工具">
+    <!-- 四键紧凑一排，居中于台面下方 -->
+    <div class="toolbar-group">
+      <button id="btn-lamp"  type="button" title="灯开关 (L)" aria-label="灯开关">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M9 21h6M10 17.5h4M12 3a6 6 0 0 0-4 10.5c.8.7 1.3 1.5 1.5 2.5h5c.2-1 .7-1.8 1.5-2.5A6 6 0 0 0 12 3z"/></svg>
+      </button>
+      <button id="btn-sound" type="button" title="环境声 (S)" aria-label="环境声开关">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ic-wave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+      </button>
+      <button id="btn-reset" type="button" title="重新摆卷 (R)" aria-label="重新摆卷">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M4 5v5h5"/><path d="M4.6 13A8 8 0 1 0 6.3 7L4 9.5"/></svg>
+      </button>
+      <button id="btn-clear" type="button" title="清空选片 (Esc)" aria-label="清空选片">
+        <svg viewBox="0 0 24 24" class="ic"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <script src="js/film.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

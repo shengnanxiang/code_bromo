@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bromo — 一台完整保留经典胶片机质感与节奏的复古数码相机。产品定义 Demo。">
+<title>Bromo · 复古数码相机</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%230f0f0f' stroke='%23c9a96e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23c9a96e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Bromo Demo — 视觉实现基于 design-spec.md v1.0
+   色彩 §2 / 字体 §3 / 间距 §4 / 区域设计 §5 / Tab 交互 §6 / 特效 §7 / 响应式 §8
+   ========================================================================== */
+
+/* ---------- 1. 设计变量 ---------- */
+:root {
+    /* 色彩（§2） */
+    --color-bg-primary:   #0f0f0f;   /* 主背景 · 极深灰黑 */
+    --color-bg-secondary: #1a1a1a;   /* 次背景 · 卡片/面板 */
+    --color-bg-card:      #1e1e1e;   /* 炭灰 · 表头/Tab 栏/图片区 */
+    --color-bg-footer:    #0a0a0a;
+    --color-border:       #2a2a2a;   /* 分隔线 · 中灰 */
+    --color-accent:       #c9a96e;   /* 琥珀金 · 主点缀 */
+    --color-accent-2:     #8b7355;   /* 古铜金 · 次点缀 */
+    --color-accent-light: #e8d5b0;   /* 浅金 · 高光 */
+    --color-text-primary: #f5f0e8;   /* 暖白 · 主标题 */
+    --color-text-body:    #c0bbb4;   /* 浅灰白 · 正文 */
+    --color-text-muted:   #7a756d;   /* 中灰 · 次要文字 */
+    --color-text-subtle:  #4a4743;   /* 深灰 · 弱化文字 */
+
+    /* 字体（§3.1） */
+    --font-serif:   'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
+    --font-sans:    'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+    /* 间距 · 8px 基准（§4.2） */
+    --space-1: 4px;  --space-2: 8px;  --space-3: 16px; --space-4: 24px;
+    --space-5: 32px; --space-6: 48px; --space-7: 64px; --space-8: 96px;
+
+    /* 圆角 / 阴影 */
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-card:  0 4px 16px rgba(0,0,0,.3);
+    --shadow-hover: 0 8px 32px rgba(0,0,0,.4);
+    --shadow-glow:  0 0 30px rgba(201,169,110,.15);
+
+    /* 过渡 */
+    --transition-fast:   .2s ease;
+    --transition-normal: .3s ease;
+}
+
+/* ---------- 2. 基础 ---------- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--font-sans);
+    font-size: 16px;               /* §3.2 Body */
+    background: var(--color-bg-primary);
+    color: var(--color-text-body);
+    line-height: 1.8;              /* §3.2 Body 行高 */
+    letter-spacing: .01em;         /* §3.3 正文微松 */
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img { display: block; max-width: 100%; }
+
+::selection { background: rgba(201,169,110,.3); color: var(--color-text-primary); }
+
+/* ---------- 3. 胶片特效层（§7） ---------- */
+
+/* 3.1 胶片颗粒（§7.1 方案 B：Canvas 动态噪点，JS 驱动；opacity .04） */
+.film-grain {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: .04;
+}
+
+/* 3.2 暗角（§7.2：ellipse · 中心 50% 透明 · 边缘 rgba(0,0,0,.3)） */
+.vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+    background: radial-gradient(ellipse at center, transparent 0%, transparent 50%, rgba(0,0,0,.3) 100%);
+}
+
+/* ---------- 4. 滚动渐入（§7.5：0.8s cubic-bezier(.4,0,.2,1) + stagger） ---------- */
+.reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity .8s cubic-bezier(.4,0,.2,1), transform .8s cubic-bezier(.4,0,.2,1);
+}
+.reveal.visible { opacity: 1; transform: none; }
+
+.stagger > *:nth-child(2) { transition-delay: .1s; }
+.stagger > *:nth-child(3) { transition-delay: .2s; }
+.stagger > *:nth-child(4) { transition-delay: .3s; }
+
+/* ---------- 5. 区块骨架（§4.3 / §5） ---------- */
+.section { padding: var(--space-8) 0; position: relative; }
+
+.container {
+    max-width: 1440px;            /* §4.3 */
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+}
+@media (min-width: 1024px) { .container { padding: 0 var(--space-6); } }
+
+/* 区域标题（§5.2：居中 + 60×2 金色装饰线） */
+.section-header { text-align: center; margin-bottom: var(--space-6); }
+.section-counter {
+    display: block;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--color-accent-2);
+    letter-spacing: .25em;
+    margin-bottom: var(--space-2);
+}
+.section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(30px, 4vw, 48px);     /* H1 48px（§3.2） */
+    font-weight: 700;
+    letter-spacing: -.02em;                /* §3.3 标题紧凑 */
+    color: var(--color-text-primary);
+    line-height: 1.2;
+}
+.section-line {
+    width: 60px; height: 2px;
+    background: var(--color-accent);
+    margin: var(--space-3) auto 0;
+}
+.section-lead {
+    max-width: 720px;
+    margin: var(--space-5) auto 0;
+    font-family: var(--font-serif);
+    font-size: clamp(16px, 1.6vw, 20px);
+    color: var(--color-text-body);
+    line-height: 2;
+}
+
+/* ---------- 6. Hero（§5.1） ---------- */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-6) var(--space-4);
+}
+/* 呼吸光晕（§7.3） */
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background: radial-gradient(circle at 50% 45%, rgba(201,169,110,.07) 0%, transparent 55%);
+    animation: heroBreathe 8s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+@keyframes heroBreathe {
+    from { opacity: .5; transform: scale(1); }
+    to   { opacity: .9; transform: scale(1.08); }
+}
+
+.hero-content { position: relative; z-index: 2; }  /* 垂直偏上（§5.1） */
+
+.hero-title {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: .3em;                 /* §5.1 拉大字母间距 */
+    margin-right: -.3em;                  /* 修正尾字符偏移 */
+    color: var(--color-text-primary);
+    line-height: 1;
+    text-shadow:                          /* §7.3 多层金色光晕 */
+        0 0 20px rgba(201,169,110,.10),
+        0 0 40px rgba(201,169,110,.05),
+        0 0 60px rgba(201,169,110,.02);
+    animation: fadeInUp 1s cubic-bezier(.4,0,.2,1) .2s both;
+}
+.hero-subtitle {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    color: var(--color-text-body);
+    max-width: 600px;
+    margin: var(--space-5) auto 0;
+    line-height: 1.9;
+    animation: fadeInUp 1s cubic-bezier(.4,0,.2,1) .45s both;
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 滚动提示 */
+.scroll-hint {
+    position: absolute;
+    bottom: var(--space-6);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-subtle);
+    animation: hintFloat 2.4s ease-in-out infinite;
+    z-index: 2;
+}
+.scroll-hint .label {
+    font-family: var(--font-sans);
+    font-size: 12px;                      /* Label（§3.2） */
+    letter-spacing: .3em;
+    text-transform: uppercase;
+}
+.scroll-hint .stem {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--color-accent), transparent);
+}
+@keyframes hintFloat {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%     { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ---------- 7. 核心价值（§5.2） ---------- */
+.values-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+}
+.value-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-5);
+    transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+.value-card:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-card);
+}
+.value-card h3 {
+    font-family: var(--font-serif);
+    font-size: 20px;                      /* H3 24px（§3.2），断点缩放见 §15 */
+    font-weight: 600;
+    color: var(--color-text-primary);
+    line-height: 1.4;
+    padding-bottom: var(--space-3);
+    position: relative;
+}
+.value-card h3::after {                   /* 卡片标题下 40×1 金线（§5.2） */
+    content: '';
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 40px; height: 1px;
+    background: var(--color-accent);
+}
+.value-card p {
+    margin-top: var(--space-3);
+    font-size: 14px;
+    color: var(--color-text-body);
+    line-height: 1.8;
+}
+
+/* 核心价值关键词高亮（琥珀金，同 h2 装饰线色） */
+.keyword-hl {
+    color: var(--color-accent);
+    font-weight: 500;
+}
+
+/* ---------- 8. 用户与场景（§5.3） ---------- */
+.users-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+}
+.user-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-5);
+    transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+.user-card:hover {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 30px rgba(201,169,110,.1);   /* §5.3 金色 glow */
+}
+.user-pill {                              /* 用户类型标签（§5.3） */
+    display: inline-block;
+    font-size: 14px;
+    color: var(--color-accent);
+    background: rgba(201,169,110,.1);
+    border-radius: 20px;
+    padding: 4px 16px;
+    margin-bottom: var(--space-3);
+}
+.user-role {
+    display: block;
+    font-size: 12px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-3);
+}
+.user-card h3 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-2);
+}
+.user-card p { font-size: 14px; line-height: 1.9; }
+
+.scenarios { text-align: center; margin-top: var(--space-7); }
+.scenarios h3 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-4);
+}
+.scenario-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+}
+.scenario-tag {
+    font-size: 16px;
+    color: var(--color-text-body);
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 12px 24px;
+    transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.scenario-tag:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text-primary);
+}
+
+/* ---------- 9. 对比表格（§5.4） ---------- */
+.compare-wrap {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.table-scroll { overflow-x: auto; }
+.compare-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 16px;
+}
+.compare-table th, .compare-table td {
+    padding: 15px var(--space-4);         /* 行高 ≈56px（§5.4） */
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+.compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: none; }
+.compare-table thead th {
+    background: var(--color-bg-card);     /* 表头（§5.4） */
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    letter-spacing: .1em;
+}
+.compare-table tbody tr { transition: background var(--transition-fast); }
+.compare-table tbody tr:hover { background: rgba(201,169,110,.03); }
+.compare-table .dim { color: var(--color-text-body); font-weight: 500; }
+.compare-table .aiken { color: var(--color-text-muted); }           /* AiKen 列弱化 */
+.compare-table .bromo { color: var(--color-text-primary); background: rgba(201,169,110,.05); }  /* Bromo 列高亮 */
+.compare-table .bromo.key { color: var(--color-accent); font-weight: 600; }
+
+/* ---------- 10. 硬件模块 Tab（§5.5 / §6） ---------- */
+.tab-nav {
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border-bottom: 2px solid var(--color-border);
+    scrollbar-width: none;
+}
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-btn {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--color-text-muted);       /* 默认态（§6.3） */
+    padding: var(--space-3) var(--space-4);
+    white-space: nowrap;
+    transition: color var(--transition-fast);
+}
+.tab-btn:hover { color: var(--color-text-body); }
+.tab-btn.active { color: var(--color-accent); font-weight: 600; }
+.tab-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }  /* 焦点环（§6.3） */
+
+/* 滑动指示器（§6.2 cubic-bezier(.4,0,.2,1)） */
+.tab-indicator {
+    position: absolute;
+    bottom: -2px; left: 0;
+    height: 2px; width: 0;
+    background: var(--color-accent);
+    transition: left .3s cubic-bezier(.4,0,.2,1), width .3s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+}
+
+/* 面板：Grid 重叠 + 淡入淡出（§6.1：300ms ease-out） */
+.tab-content { display: grid; }
+.tab-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(24px);
+    transition: opacity .3s ease-out, transform .3s ease-out, visibility .3s;
+    pointer-events: none;
+}
+.tab-panel.active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+}
+
+.hw-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr;
+}
+@media (min-width: 1024px) { .hw-card { grid-template-columns: 1fr 1fr; } }  /* 左图右文（§5.5） */
+
+.hw-media {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-bg-card);
+    align-content: start;
+}
+.hw-media.img-1 img { height: 300px; }
+.hw-media.img-2 { grid-template-columns: 1fr 1fr; }
+.hw-media.img-2 img { height: 190px; }
+.hw-media.img-3 { grid-template-columns: 1fr 1fr; }
+.hw-media.img-3 img.primary { grid-column: 1 / -1; height: 240px; }
+.hw-media.img-3 img:not(.primary) { height: 150px; }
+.hw-media img {
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-hover);      /* §5.5 图片容器阴影 */
+}
+.hw-figure { margin: 0; }
+.hw-figure figcaption {
+    font-size: 12px;
+    color: var(--color-text-subtle);
+    text-align: center;
+    margin-top: var(--space-1);
+    letter-spacing: .05em;
+}
+
+.hw-info { padding: var(--space-6); display: flex; flex-direction: column; justify-content: center; }
+.hw-info h3 {
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 2.4vw, 32px); /* 内容标题 32px（§5.5） */
+    font-weight: 600;
+    color: var(--color-text-primary);
+    line-height: 1.35;
+    margin-bottom: var(--space-3);
+}
+.hw-info > p { font-size: 15px; line-height: 1.9; }
+.hw-features {
+    list-style: none;
+    margin-top: var(--space-4);
+    display: grid;
+    gap: 12px;                            /* 列表项间距（§5.5） */
+}
+.hw-features li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--color-text-body);
+    line-height: 1.7;
+}
+.hw-features li::before {                 /* 金色圆点 6px（§5.5） */
+    content: '';
+    position: absolute;
+    left: 0; top: .55em;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    opacity: .7;
+}
+.hw-features strong { color: var(--color-text-primary); font-weight: 600; }
+
+/* 风格拨轮三档色卡（换卷弹钮 Tab 专用） */
+.tone-chips { display: flex; gap: var(--space-3); margin-top: var(--space-4); flex-wrap: wrap; }
+.tone-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 14px;
+    color: var(--color-text-body);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    border-radius: 20px;
+    padding: 8px 20px;
+}
+.tone-dot { width: 12px; height: 12px; border-radius: 50%; }
+.tone-warm { background: #d4a574; }
+.tone-cool { background: #7a94b8; }
+.tone-gray { background: #a8a8a8; }
+
+/* 取景器 LED 状态点（§2.4 状态色） */
+.led-note { display: inline-flex; align-items: center; gap: 6px; }
+.led { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.led-ok  { background: #4caf50; }
+.led-warn{ background: #ff9800; animation: ledBlink 1.2s step-end infinite; }
+@keyframes ledBlink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* ---------- 11. 软件概述（§5.6） ---------- */
+.software { border-top: 1px solid var(--color-border); }
+.software-content { max-width: 800px; margin: 0 auto; text-align: center; }
+.software-quote {
+    font-family: var(--font-serif);
+    font-size: clamp(18px, 2vw, 24px);    /* 引言 24px（§5.6） */
+    color: var(--color-text-body);
+    line-height: 2;
+}
+.software-sub { margin-top: var(--space-4); font-size: 14px; color: var(--color-text-muted); letter-spacing: .1em; }
+.software-features {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    text-align: left;
+}
+.software-item {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    transition: border-color var(--transition-normal);
+}
+.software-item:hover { border-color: var(--color-accent-2); }
+.software-item h4 {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-accent);
+    margin-bottom: var(--space-1);
+}
+.software-item p { font-size: 14px; line-height: 1.7; }
+.software-footnote {
+    margin-top: var(--space-5);
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+/* ---------- 12. Footer（§5.7） ---------- */
+.footer {
+    background: var(--color-bg-footer);
+    padding: var(--space-7) var(--space-4);
+    text-align: center;
+}
+.footer-wordmark {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: .3em;
+    margin-right: -.3em;
+    color: var(--color-text-primary);
+}
+.footer-tagline { margin-top: var(--space-3); font-size: 16px; color: var(--color-text-muted); }
+.footer-price { margin-top: var(--space-2); font-family: var(--font-display); font-size: 20px; color: var(--color-accent); }
+.footer-copy { margin-top: var(--space-4); font-size: 14px; color: var(--color-text-subtle); }
+
+/* ---------- 13. 投影模式（§8.2 / §8.4 JS 检测后挂载） ---------- */
+body.projection-mode {
+    --color-text-body:  #cbc6bf;          /* 对比度增强 */
+    --color-text-muted: #8a857d;
+    --color-border:     #343434;
+}
+body.projection-mode .reveal { transition-duration: 1s; }   /* 动画放慢（§8.2） */
+body.projection-mode .tab-panel { transition-duration: .45s; }
+body.projection-mode .film-grain { opacity: .04; }
+
+/* ---------- 14. 响应式布局（§8.3） ---------- */
+
+/* 核心价值：md 2列 / lg 4列 → 改为 md 2列 / lg 2列（2×2 网格） */
+@media (min-width: 768px)  { .values-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .values-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* 用户卡片：md 3列 */
+@media (min-width: 768px)  { .users-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* 软件特性：md 2列 / lg 4列 */
+@media (min-width: 768px)  { .software-features { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .software-features { grid-template-columns: repeat(4, 1fr); } }
+
+/* 移动端 Tab 纵向堆叠（§8.3 sm/xs） */
+@media (max-width: 767px) {
+    .tab-nav {
+        flex-direction: column;
+        overflow-x: visible;
+        border-bottom: none;
+        border-left: 2px solid var(--color-border);
+    }
+    .tab-btn { text-align: left; }
+    .tab-indicator {
+        bottom: 0; left: -2px;
+        height: 0; width: 2px;
+        transition: top .3s cubic-bezier(.4,0,.2,1), height .3s cubic-bezier(.4,0,.2,1);
+    }
+    .hw-media.img-1 img { height: 220px; }
+    .compare-table { font-size: 14px; }
+}
+
+/* ---------- 15. 投影大屏字号（§3.2 / §8.3 断点） ---------- */
+
+/* md ≥1024 */
+@media (min-width: 1024px) {
+    .hero-title { font-size: 72px; }
+    .hero-subtitle { font-size: 20px; }
+    .value-card h3, .user-card h3, .scenarios h3 { font-size: 24px; }
+    .value-card p, .user-card p { font-size: 16px; }
+    .hw-info > p { font-size: 16px; }
+    .hw-features li { font-size: 15px; }
+}
+
+/* lg ≥1440 */
+@media (min-width: 1440px) {
+    .hero-title { font-size: 96px; }
+    .hero-subtitle { font-size: 24px; }
+}
+
+/* xl ≥1920 投影大屏 */
+@media (min-width: 1920px) {
+    body { font-size: 18px; }                    /* 投影适配 Body（§3.2） */
+    .section { padding: 128px 0; }              /* 间距增加 20%+（§8.2） */
+    .hero-title { font-size: 120px; }
+    .hero-subtitle { font-size: 32px; }
+    .section-title { font-size: 64px; }
+    .section-counter { font-size: 18px; }
+    .value-card h3, .user-card h3, .scenarios h3 { font-size: 28px; }
+    .value-card p, .user-card p { font-size: 18px; }
+    .hw-features li { font-size: 16px; }
+    .software-item h4 { font-size: 18px; }
+    .software-item p { font-size: 16px; }
+    .tab-btn { font-size: 16px; }
+    .compare-table { font-size: 18px; }
+    .footer-wordmark { font-size: 48px; }        /* §5.7 */
+}
+
+/* ---------- 17. 整页滚动（fullpage-scroll） ----------
+   宽屏（≥768px）+ JS 挂 html.fullpage 类时启用：
+   每页 100dvh · 一滑一页（JS 拦截 wheel）· scroll-snap 兜底 · 内容 flex 收敛一屏。
+   窄屏（<768px）不挂类，保持自然滚动。
+   字号沿用 §15 宽度断点（1920×1080 已验证可一屏收敛）；
+   矮视口由下方高度分层 media query 压缩。 */
+
+/* 17.1 整页布局基础（≥768px 且 html.fullpage） */
+@media (min-width: 768px) {
+    html.fullpage {
+        scroll-snap-type: y mandatory;         /* 兜底吸附：JS 之外的滚动仍按页对齐 */
+    }
+    html.fullpage .hero,
+    html.fullpage .section {
+        height: 100vh;                          /* vh 兜底旧浏览器 */
+        height: 100dvh;                         /* 主值：兼容移动端工具栏 */
+        min-height: 640px;                      /* 极矮窗口保留最小可读高度 */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;                /* 标题+内容垂直居中 */
+        padding: 24px 0;                        /* 覆盖 96px/128px，由居中代替大留白 */
+        overflow: hidden;                       /* 内容收敛一屏，无内部滚动 */
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+    html.fullpage .hero { min-height: 100dvh; padding: var(--space-6) var(--space-4); }
+    html.fullpage .container { width: 100%; }   /* flex 容器内避免 fit-content 收缩 */
+
+    /* 区域间距改用 vh clamp，随视口高度弹性 */
+    html.fullpage .section-header { margin-bottom: clamp(20px, 4vh, 48px); }
+    html.fullpage .section-lead { margin-top: clamp(12px, 2.5vh, 32px); }
+    html.fullpage .users-grid { margin-top: clamp(16px, 3vh, 32px); }
+    html.fullpage .scenarios { margin-top: clamp(24px, 6vh, 64px); }
+    html.fullpage .software-sub { margin-top: clamp(8px, 2vh, 16px); }
+    html.fullpage .software-features { margin-top: clamp(16px, 4vh, 32px); }
+    html.fullpage .software-footnote { margin-top: clamp(12px, 3vh, 32px); }
+
+    /* 对比表格行高随视口压缩 */
+    html.fullpage .compare-table th,
+    html.fullpage .compare-table td {
+        padding: clamp(8px, 1.4vh, 15px) var(--space-4);
+    }
+
+    /* 特性列表紧凑化 */
+    html.fullpage .hw-features { gap: clamp(6px, 1.1vh, 12px); margin-top: clamp(10px, 2vh, 24px); }
+    html.fullpage .hw-info { padding: clamp(16px, 3.2vh, 48px) clamp(24px, 2.5vw, 48px); }
+
+    /* Footer 作为收尾页 */
+    html.fullpage .footer {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 480px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+}
+
+/* 17.2 硬件区填充链（≥1024px 两栏布局：Tab+图片+文字整体撑满剩余高度） */
+@media (min-width: 1024px) {
+    html.fullpage #hardware .container {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    html.fullpage #hardware .container > .reveal {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    html.fullpage #hardware .tab-nav { flex-shrink: 0; margin-bottom: var(--space-2); }
+    html.fullpage #hardware .tab-content {
+        flex: 1;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+    html.fullpage .tab-panel { min-height: 0; }
+    html.fullpage .hw-card {
+        height: 100%;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+    /* 无图 Tab（换卷弹钮+风格拨轮）通栏 */
+    html.fullpage .hw-card > .hw-info:only-child {
+        grid-column: 1 / -1;
+        max-width: 920px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    html.fullpage .hw-media,
+    html.fullpage .hw-info { min-height: 0; overflow: hidden; }
+
+    /* 图片区高度自适应剩余空间（fr 分配 + object-fit:cover） */
+    html.fullpage .hw-media { grid-template-rows: minmax(0, 1fr); }
+    html.fullpage .hw-media.img-2 { grid-template-rows: minmax(0, 1fr); }
+    html.fullpage .hw-media.img-3 { grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr); }
+    html.fullpage .hw-figure { display: flex; flex-direction: column; min-height: 0; }
+    /* 覆盖固定 px 图片高度 → 弹性填充 */
+    html.fullpage .hw-media.img-1 img,
+    html.fullpage .hw-media.img-2 img,
+    html.fullpage .hw-media.img-3 img.primary,
+    html.fullpage .hw-media.img-3 img:not(.primary) {
+        height: auto;
+        flex: 1 1 0;
+        min-height: 0;
+    }
+}
+
+/* 17.3 矮视口压缩（宽 ≥768 且高 ≤900：字号/间距收紧保证一屏） */
+@media (min-width: 768px) and (max-height: 900px) {
+    html.fullpage .section { padding: 16px 0; }
+    html.fullpage .section-header { margin-bottom: 16px; }
+    html.fullpage .section-counter { font-size: 13px; margin-bottom: 4px; }
+    html.fullpage .section-title { font-size: 34px; }
+    html.fullpage .section-lead { font-size: 15px; line-height: 1.7; margin-top: 10px; }
+    html.fullpage .value-card { padding: 18px; }
+    html.fullpage .value-card h3 { font-size: 18px; padding-bottom: 8px; }
+    html.fullpage .value-card h3::after { width: 30px; }
+    html.fullpage .value-card p { font-size: 13px; line-height: 1.65; }
+    html.fullpage .user-card { padding: 20px 24px; }
+    html.fullpage .user-card h3 { font-size: 18px; }
+    html.fullpage .user-card p { font-size: 13px; line-height: 1.7; }
+    html.fullpage .user-pill { font-size: 12px; padding: 3px 12px; margin-bottom: 8px; }
+    html.fullpage .user-role { margin-bottom: 8px; }
+    html.fullpage .scenarios h3 { font-size: 18px; margin-bottom: 10px; }
+    html.fullpage .scenario-tag { padding: 8px 18px; font-size: 14px; }
+    html.fullpage .compare-table { font-size: 14px; }
+    html.fullpage .compare-table th,
+    html.fullpage .compare-table td { padding: 8px 20px; }
+    html.fullpage .tab-btn { padding: 10px 16px; font-size: 13px; }
+    html.fullpage .hw-info h3 { font-size: 24px; }
+    html.fullpage .hw-info > p { font-size: 13px; line-height: 1.6; }
+    html.fullpage .hw-features li { font-size: 13px; line-height: 1.55; padding-left: 16px; }
+    html.fullpage .hw-features li::before { width: 5px; height: 5px; top: .5em; }
+    html.fullpage .software-quote { font-size: 18px; line-height: 1.8; }
+    html.fullpage .software-item { padding: 14px 18px; }
+    html.fullpage .software-item h4 { font-size: 15px; }
+    html.fullpage .software-item p { font-size: 12px; line-height: 1.6; }
+    html.fullpage .software-footnote { font-size: 12px; }
+    html.fullpage .footer-wordmark { font-size: 40px; }
+}
+
+/* 17.4 极矮视口（高 ≤700：继续压缩） */
+@media (min-width: 768px) and (max-height: 700px) {
+    html.fullpage .section-title { font-size: 26px; }
+    html.fullpage .hero-title { font-size: 48px; }
+    html.fullpage .hero-subtitle { font-size: 13px; }
+    html.fullpage .value-card h3,
+    html.fullpage .user-card h3 { font-size: 15px; }
+    html.fullpage .value-card p,
+    html.fullpage .user-card p { font-size: 11px; line-height: 1.5; }
+    html.fullpage .hw-info h3 { font-size: 18px; }
+    html.fullpage .hw-features li { font-size: 11px; line-height: 1.45; }
+    html.fullpage .compare-table { font-size: 12px; }
+    html.fullpage .compare-table th,
+    html.fullpage .compare-table td { padding: 6px 14px; }
+}
+
+/* ---------- 18. 无障碍与打印 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .film-grain { animation: none; }
+    .hero::before { animation: none; }
+    .hero-title, .hero-subtitle { animation: none; }
+    .scroll-hint { animation: none; }
+    .reveal { transition: none; opacity: 1; transform: none; }
+    .led-warn { animation: none; }
+}
+@media print {
+    .film-grain, .vignette, .scroll-hint { display: none; }
+    body { background: #fff; color: #111; }
+    /* 打印时取消整页模式，恢复自然文档流 */
+    html.fullpage { scroll-snap-type: none; }
+    html.fullpage .hero, html.fullpage .section, html.fullpage .footer {
+        height: auto; min-height: 0; display: block; overflow: visible;
+    }
+    html.fullpage #hardware .container,
+    html.fullpage #hardware .container > .reveal,
+    html.fullpage #hardware .tab-content { display: block; }
+}
+</style>
+</head>
+<body>
+
+<!-- 胶片特效层 -->
+<canvas class="film-grain" id="grainCanvas" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- ===================== Hero（§5.1） ===================== -->
+<section class="hero" id="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">Bromo</h1>
+        <p class="hero-subtitle">一台完整保留经典胶片机质感与节奏的复古数码相机</p>
+    </div>
+    <button class="scroll-hint" id="scrollHint" aria-label="向下滚动查看用户与场景">
+        <span class="label">Scroll</span>
+        <span class="stem"></span>
+    </button>
+</section>
+
+<!-- ===================== 用户与场景（§5.3） ===================== -->
+<section class="section" id="users">
+    <div class="container">
+        <header class="section-header reveal">
+            <span class="section-counter">01</span>
+            <h2 class="section-title">用户与场景</h2>
+            <div class="section-line"></div>
+            <p class="section-lead">AiKen 卖给入门尝鲜的人，Bromo 卖给对品质与质感要求更高、也愿意为此买单的人。</p>
+        </header>
+        <div class="users-grid stagger">
+            <article class="user-card reveal">
+                <span class="user-pill">主力用户</span>
+                <span class="user-role">Primary</span>
+                <h3>复古数码玩家</h3>
+                <p>被胶片审美吸引，却生活在数码工作流里的人。要颜值、个性、氛围感直出，也要开机即拍、方便分享的省心。</p>
+            </article>
+            <article class="user-card reveal">
+                <span class="user-pill">次要用户</span>
+                <span class="user-role">Secondary</span>
+                <h3>胶片爱好者</h3>
+                <p>玩过胶片，因成本与周期退坑。一卷加冲扫动辄上百元，等片以周记。他们怀念的不是底片，而是节奏：36 张的节制、硬件的质感和等待揭晓的悬念。</p>
+            </article>
+            <article class="user-card reveal">
+                <span class="user-pill">其它</span>
+                <span class="user-role">Occasion</span>
+                <h3>礼品场景</h3>
+                <p>¥1299 的礼品心意满满，产品的质感及体验也能让送礼的和收礼的人都得到情绪溢价。</p>
+            </article>
+        </div>
+        <div class="scenarios reveal">
+            <h3>使用场景</h3>
+            <div class="scenario-tags">
+                <span class="scenario-tag">周末 citywalk</span>
+                <span class="scenario-tag">旅行随拍</span>
+                <span class="scenario-tag">朋友聚会</span>
+                <span class="scenario-tag">纪念日记录</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 核心价值（§5.2） ===================== -->
+<section class="section" id="values">
+    <div class="container">
+        <header class="section-header reveal">
+            <span class="section-counter">02</span>
+            <h2 class="section-title">核心价值</h2>
+            <div class="section-line"></div>
+        </header>
+        <div class="values-grid stagger">
+            <article class="value-card reveal">
+                <h3>经典质感</h3>
+                <p>经典旁轴形态、金属机身，巴掌大小依旧便携。拨杆过片、弹出式<span class="keyword-hl">氙气闪光灯</span>、可装<span class="keyword-hl">数字胶卷</span>。每一步操作都有机械的分量与声响。</p>
+            </article>
+            <article class="value-card reveal">
+                <h3>完整的胶片体验</h3>
+                <p><span class="keyword-hl">36 张</span>一卷，<span class="keyword-hl">多卷连续拍摄</span>、事后统一冲扫。保留胶卷时代的完整仪式：过片、光学取景、计数、等待揭晓。</p>
+            </article>
+            <article class="value-card reveal">
+                <h3>大底直出氛围感</h3>
+                <p>更大传感器、<span class="keyword-hl">自动对焦</span>、氙气补光。底子更扎实、对焦更可靠，出片更好看。承袭 AiKen 全部风格滤镜，颗粒、偏色、漏光的「不完美之美」依然被鼓励。</p>
+            </article>
+            <article class="value-card reveal">
+                <h3>数码内核的便捷</h3>
+                <p>1 秒开机，拿起就拍。<span class="keyword-hl">半按对焦</span>、自动曝光、自动 EV 补偿，0 基础上手。数字胶卷 <span class="keyword-hl">Type-C 直插手机</span>冲扫，多张拼贴直出即可分享。</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 与 AiKen 对比（§5.4） ===================== -->
+<section class="section" id="comparison">
+    <div class="container">
+        <header class="section-header reveal">
+            <span class="section-counter">03</span>
+            <h2 class="section-title">与 AiKen 对比</h2>
+            <div class="section-line"></div>
+        </header>
+        <div class="compare-wrap reveal">
+            <div class="table-scroll">
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th style="width:18%">维度</th>
+                            <th style="width:41%">AiKen</th>
+                            <th style="width:41%">Bromo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="dim">定位</td>
+                            <td class="aiken">便捷、品类入门</td>
+                            <td class="bromo">质感升级</td>
+                        </tr>
+                        <tr>
+                            <td class="dim">价位</td>
+                            <td class="aiken">¥699</td>
+                            <td class="bromo key">¥1299</td>
+                        </tr>
+                        <tr>
+                            <td class="dim">形态</td>
+                            <td class="aiken">110 轻便随行</td>
+                            <td class="bromo">135 经典旁轴</td>
+                        </tr>
+                        <tr>
+                            <td class="dim">影像</td>
+                            <td class="aiken">1/3 英寸，等效 35mm，泛焦</td>
+                            <td class="bromo">更大底、等效 35mm、AF</td>
+                        </tr>
+                        <tr>
+                            <td class="dim">存储</td>
+                            <td class="aiken">内置存储，24 张 JPEG</td>
+                            <td class="bromo">支持 TF 卡的数字胶卷仓</td>
+                        </tr>
+                        <tr>
+                            <td class="dim">连续拍摄</td>
+                            <td class="aiken">满卷后必须传输</td>
+                            <td class="bromo">多卷连续，统一显影</td>
+                        </tr>
+                        <tr>
+                            <td class="dim">闪光灯</td>
+                            <td class="aiken">不支持</td>
+                            <td class="bromo">弹出式氙气闪光灯，电源独立</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== 硬件模块 · Tab（§5.5 / §6） ===================== -->
+<section class="section" id="hardware">
+    <div class="container">
+        <header class="section-header reveal">
+            <span class="section-counter">04</span>
+            <h2 class="section-title">硬件模块</h2>
+            <div class="section-line"></div>
+            <p class="section-lead">软件定义以沿袭 AiKen 为主，硬件围绕差异（不含影像部分）展开。</p>
+        </header>
+
+        <div class="reveal">
+            <div class="tab-nav" id="tabNav" role="tablist" aria-label="硬件模块导航">
+                <button class="tab-btn active" data-tab="0" role="tab" aria-selected="true"  aria-controls="panel-0" id="tab-0">外观形态</button>
+                <button class="tab-btn"        data-tab="1" role="tab" aria-selected="false" aria-controls="panel-1" id="tab-1">开关+过片拨杆</button>
+                <button class="tab-btn"        data-tab="2" role="tab" aria-selected="false" aria-controls="panel-2" id="tab-2">快门</button>
+                <button class="tab-btn"        data-tab="3" role="tab" aria-selected="false" aria-controls="panel-3" id="tab-3">换卷弹钮+风格拨轮</button>
+                <button class="tab-btn"        data-tab="4" role="tab" aria-selected="false" aria-controls="panel-4" id="tab-4">数字胶卷</button>
+                <button class="tab-btn"        data-tab="5" role="tab" aria-selected="false" aria-controls="panel-5" id="tab-5">氙气闪光灯</button>
+                <button class="tab-btn"        data-tab="6" role="tab" aria-selected="false" aria-controls="panel-6" id="tab-6">旁轴取景</button>
+                <div class="tab-indicator" id="tabIndicator" aria-hidden="true"></div>
+            </div>
+
+            <div class="tab-content" id="tabContent">
+
+                <!-- 0 外观形态 -->
+                <div class="tab-panel active" data-panel="0" id="panel-0" role="tabpanel" aria-labelledby="tab-0">
+                    <div class="hw-card">
+                        <div class="hw-media img-3">
+                            <figure class="hw-figure">
+                                <img class="primary" src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/dd8961cf-37a2-4ba6-9045-4508f8663d13.jpeg" alt="Leica M3 经典旁轴相机" loading="lazy" decoding="async">
+                                <figcaption>Leica M · 设计语言</figcaption>
+                            </figure>
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/cd60984c-d706-4875-a85d-18b43d6fd056.jpeg" alt="Konica C35 紧凑机身" loading="lazy" decoding="async">
+                                <figcaption>Konica C35 · 尺寸</figcaption>
+                            </figure>
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/be99e788-7295-44f1-9f06-bca858d82741.jpeg" alt="整机正面 3D 视图" loading="lazy" decoding="async">
+                                <figcaption>整机形态 · 3D</figcaption>
+                            </figure>
+                        </div>
+                        <div class="hw-info">
+                            <h3>经典旁轴，一手掌握</h3>
+                            <p>经典旁轴的比例与顶板阶梯布局，是辨识度与「正统」的来源；巴掌大小、单手可握。</p>
+                            <ul class="hw-features">
+                                <li><strong>Leica M 设计语言</strong> — 经典旁轴比例与顶板阶梯布局</li>
+                                <li><strong>Konica C35 尺寸</strong> — 巴掌大小、单手可握</li>
+                                <li><strong>Yashica 布局</strong> — 弹出式闪光灯布局参考，功能件排布直觉化</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1 开关+过片拨杆 -->
+                <div class="tab-panel" data-panel="1" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+                    <div class="hw-card">
+                        <div class="hw-media img-2">
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/89442354-75d0-4582-89ca-284476c8f961.jpeg" alt="过片拨杆概念草图" loading="lazy" decoding="async">
+                                <figcaption>概念草图</figcaption>
+                            </figure>
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/32ae24d7-8c5a-4629-8406-e0171ff66369.jpeg" alt="经典胶片机过片杆参考" loading="lazy" decoding="async">
+                                <figcaption>过片杆参考</figcaption>
+                            </figure>
+                        </div>
+                        <div class="hw-info">
+                            <h3>过片，是动作也是仪式</h3>
+                            <p>拍完一张，拇指拨动过片杆——机械阻尼手感和「咔哒」的上弦声，是手机或其它数码相机给不了的。把「过片」从多余动作变成产品签名，用户为这一下买单。</p>
+                            <ul class="hw-features">
+                                <li><strong>开关与过片一体</strong> — On/Off 切换</li>
+                                <li>真实机械阻尼与声音反馈，还原胶片机过片手感与仪式感</li>
+                                <li><strong>与快门 1:1 互锁</strong> — 已过片、未拍摄时拨杆物理锁止，还原防呆逻辑</li>
+                                <li><strong>满卷离合脱开</strong> — 阻尼变小的卸力手感即是换卷提示</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2 快门 -->
+                <div class="tab-panel" data-panel="2" id="panel-2" role="tabpanel" aria-labelledby="tab-2">
+                    <div class="hw-card">
+                        <div class="hw-media img-2">
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/b5cb80d9-bd89-44f0-844c-5bff23c9d5b1.jpeg" alt="半按对焦及测光示意" loading="lazy" decoding="async">
+                                <figcaption>半按对焦及测光</figcaption>
+                            </figure>
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/d8fd2bd1-f70e-414e-bb22-078342caead8.jpeg" alt="取景器内对焦确认灯" loading="lazy" decoding="async">
+                                <figcaption>取景器对焦确认</figcaption>
+                            </figure>
+                        </div>
+                        <div class="hw-info">
+                            <h3>半按对焦，完整保留</h3>
+                            <p>「半按」是摄影最经典的肌肉记忆。我们完整保留它，而不是用触屏替代。</p>
+                            <ul class="hw-features">
+                                <li><strong>机械连杆 + 双段式微动开关</strong> — 半按对焦+测光，全按释放拍摄</li>
+                                <li>未过片时无半按行程，全按不触发快门声与拍摄（与过片互锁闭环）</li>
+                                <li>取景器内对焦确认灯 + 声音反馈，无需离开取景器即可确认</li>
+                                <li>快门键带 M3x0.5 锥形螺纹，兼容标准快门线等延展配件</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 换卷弹钮+风格拨轮 -->
+                <div class="tab-panel" data-panel="3" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
+                    <div class="hw-card">
+                        <div class="hw-info">
+                            <h3>弹起、拨动、按下</h3>
+                            <p>弹起提示换卷，拨动换一种心情，按下开始新的一卷。<strong>轴向两态 + 旋转三档</strong>，一次操作，三种状态。</p>
+                            <ul class="hw-features">
+                                <li><strong>轴向两态</strong> — 弹起高位（3.5–4mm，可旋转）↔ 按下低位（沉入顶面约 1mm，不可旋转）</li>
+                                <li><strong>旋转三档</strong> — 暖调 / 冷调 / 灰调，120° 等分，仅弹起态可转</li>
+                                <li><strong>状态可视</strong> — 沉入后红刻线与顶面图标依然可视，整卷期间读得出「这卷是什么调」</li>
+                                <li><strong>几何锁定</strong> — 按下后滚花侧壁低于表面，手指无法施力，无需额外锁止机构</li>
+                            </ul>
+                            <div class="tone-chips" aria-label="风格拨轮三档">
+                                <span class="tone-chip"><span class="tone-dot tone-warm"></span>暖调</span>
+                                <span class="tone-chip"><span class="tone-dot tone-cool"></span>冷调</span>
+                                <span class="tone-chip"><span class="tone-dot tone-gray"></span>灰调</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 数字胶卷 -->
+                <div class="tab-panel" data-panel="4" id="panel-4" role="tabpanel" aria-labelledby="tab-4">
+                    <div class="hw-card">
+                        <div class="hw-media img-3">
+                            <figure class="hw-figure">
+                                <img class="primary" src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/27f55ac5-c57d-46e5-9f56-ca607966302f.jpeg" alt="相机存储仓" loading="lazy" decoding="async">
+                                <figcaption>存储仓</figcaption>
+                            </figure>
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/76ad5083-e713-40fc-9c36-c9f184cd68cf.jpeg" alt="胶片形态读卡器" loading="lazy" decoding="async">
+                                <figcaption>胶片形态读卡器</figcaption>
+                            </figure>
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/eec22ff6-83c7-42ab-8802-8e74eb397f54.jpeg" alt="可插 TF 卡、支持 Type-C" loading="lazy" decoding="async">
+                                <figcaption>TF 卡 · Type-C</figcaption>
+                            </figure>
+                        </div>
+                        <div class="hw-info">
+                            <h3>装卷、拍摄、冲扫</h3>
+                            <p>把「冲扫的仪式」与「即时的速度」都交给用户选择，而且都免费。</p>
+                            <ul class="hw-features">
+                                <li>仿胶卷形态读卡器，可插 TF 卡，触点或 Type-C 公头与相机连接——「装卷」动作完整还原</li>
+                                <li>支持 Type-C 直插手机，App 通过 USB 导图</li>
+                                <li>相机可对 TF 卡格式化、数据加密，U 盘模式无法直接复制图片</li>
+                                <li>U 盘模式可用空间与相机存储为分离空间</li>
+                                <li><strong>体验节奏</strong> — 36 张一卷、多卷连续、事后统一「冲扫」</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 氙气闪光灯 -->
+                <div class="tab-panel" data-panel="5" id="panel-5" role="tabpanel" aria-labelledby="tab-5">
+                    <div class="hw-card">
+                        <div class="hw-media img-3">
+                            <figure class="hw-figure">
+                                <img class="primary" src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/8025a118-4155-4ae5-a60e-1c0e030f4921.jpeg" alt="弹出式氙气闪光灯" loading="lazy" decoding="async">
+                                <figcaption>弹出式闪光灯</figcaption>
+                            </figure>
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/349d703c-0006-4593-b741-5c479280f7d5.jpeg" alt="弹出后蓄电及完成指示" loading="lazy" decoding="async">
+                                <figcaption>蓄电完成指示</figcaption>
+                            </figure>
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/5f8ee0b5-b8cb-4334-b797-497355855586.jpeg" alt="独立 2XAA 电池仓" loading="lazy" decoding="async">
+                                <figcaption>独立 2×AA 供电</figcaption>
+                            </figure>
+                        </div>
+                        <div class="hw-info">
+                            <h3>指尖一拨，「啪」</h3>
+                            <p>指尖一拨，「啪」的一声弹起——我要认真拍了。</p>
+                            <ul class="hw-features">
+                                <li>按压弹出结构或拨钮弹出开关，收纳时与顶面齐平</li>
+                                <li>弹出后电容蓄电，指示灯亮起——「嘶嘶」的蓄电声和几秒的等待就是仪式</li>
+                                <li><strong>独立 2×AA 电池仓</strong> — 闪光性能不做整机续航的妥协</li>
+                                <li><strong>真闪光灯</strong> — 氙气光源的亮度与氛围感，非 LED 补光灯可替代或比拟</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6 旁轴取景 -->
+                <div class="tab-panel" data-panel="6" id="panel-6" role="tabpanel" aria-labelledby="tab-6">
+                    <div class="hw-card">
+                        <div class="hw-media img-1">
+                            <figure class="hw-figure">
+                                <img src="https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/p7ldzRNAj4ywWqBQ/img/8b9e378d-0b5f-4e97-b773-24275eec477a.jpeg" alt="旁轴取景器视野框线示意" loading="lazy" decoding="async">
+                                <figcaption>旁轴取景器视野</figcaption>
+                            </figure>
+                        </div>
+                        <div class="hw-info">
+                            <h3>光学取景，无延迟</h3>
+                            <p>光学取景无延迟、无耗电、有「复古感」。</p>
+                            <ul class="hw-features">
+                                <li><strong>成像区域框</strong> — 最终画面边界</li>
+                                <li><strong>视差补偿框</strong> — 近距离（约 1 米内）构图以补偿框为准</li>
+                                <li><strong>对焦构图框</strong> — 对焦区域，仅支持中央区域对焦</li>
+                                <li>
+                                    <span class="led-note">
+                                        <span class="led led-ok"></span><span class="led led-warn"></span>
+                                        <strong>LED 双色警告灯</strong>
+                                    </span>
+                                    — 曝光不足橙色闪烁，曝光正常绿色常亮
+                                </li>
+                                <li>与摄像头尽量保持 X 轴无偏移，仅 Y 轴偏移；框线视差补偿尽力达成</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /tab-content -->
+        </div><!-- /reveal -->
+    </div>
+</section>
+
+<!-- ===================== 软件概述（§5.6） ===================== -->
+<section class="section software" id="software">
+    <div class="container">
+        <div class="software-content">
+            <header class="section-header reveal">
+                <span class="section-counter">05</span>
+                <h2 class="section-title">软件概述</h2>
+                <div class="section-line"></div>
+            </header>
+            <p class="software-quote reveal">软件不新增故事，控制整体投入——<br>硬件的升级，是本产品的主线。</p>
+            <p class="software-sub reveal">有限且可控的增量适配</p>
+            <div class="software-features stagger">
+                <div class="software-item reveal">
+                    <h4>36 张计数与多卷管理</h4>
+                    <p>延续胶片拍摄的节制节奏，支持多卷连续与统一管理。</p>
+                </div>
+                <div class="software-item reveal">
+                    <h4>数字胶卷仓识别与数据加密</h4>
+                    <p>自动识别胶卷仓状态，数据加密保护影像安全。</p>
+                </div>
+                <div class="software-item reveal">
+                    <h4>风格拨轮三档联动</h4>
+                    <p>暖调 / 冷调 / 灰调实时联动，支持自定义设置。</p>
+                </div>
+                <div class="software-item reveal">
+                    <h4>闪光灯系统</h4>
+                    <p>完整的氙气闪光灯控制，蓄电指示与曝光协调。</p>
+                </div>
+            </div>
+            <p class="software-footnote reveal">软件的工程投入集中于结构件与光机电配合，App 端软件复用 AiKen 为主。</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== Footer（§5.7） ===================== -->
+<footer class="footer">
+    <div class="footer-wordmark">Bromo</div>
+    <p class="footer-tagline">一台完整保留经典胶片机质感与节奏的复古数码相机</p>
+    <p class="footer-price">¥1299</p>
+    <p class="footer-copy">© 2026 Bromo · 产品定义 Demo</p>
+</footer>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ===== Canvas 动态胶片颗粒（§7.1 方案 B：50% 密度 · 30fps · opacity .04） =====
+       实现：预生成 256×256 噪点瓦片，每帧以随机偏移平铺（性能远优于逐像素重算，
+       视觉参数与规范一致：黑色噪点、50% 密度、30fps 刷新）。 */
+    (function initFilmGrain() {
+        var canvas = document.getElementById('grainCanvas');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var TILE = 256;
+        var FRAME_MS = 1000 / 30;          /* 刷新频率 30fps（§7.1 参数建议） */
+        var reduceMotion = window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* 预生成噪点瓦片：密度 50%（§7.1） */
+        var tile = document.createElement('canvas');
+        tile.width = tile.height = TILE;
+        var tctx = tile.getContext('2d');
+        var tdata = tctx.createImageData(TILE, TILE);
+        var tbuf = new Uint32Array(tdata.data.buffer);
+        for (var i = 0; i < tbuf.length; i++) {
+            if (Math.random() < 0.5) tbuf[i] = 0xff000000;   /* 黑色噪点 */
+        }
+        tctx.putImageData(tdata, 0, 0);
+
+        function drawGrain() {
+            var w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            var ox = -Math.random() * TILE;
+            var oy = -Math.random() * TILE;
+            for (var y = oy; y < h; y += TILE) {
+                for (var x = ox; x < w; x += TILE) {
+                    ctx.drawImage(tile, x, y);
+                }
+            }
+        }
+
+        function resizeGrain() {
+            canvas.width  = window.innerWidth;
+            canvas.height = window.innerHeight;
+            drawGrain();
+        }
+        window.addEventListener('resize', resizeGrain, { passive: true });
+        resizeGrain();
+
+        if (!reduceMotion) {
+            var last = 0;
+            (function loop(ts) {
+                if (ts - last >= FRAME_MS) {
+                    last = ts;
+                    drawGrain();
+                }
+                requestAnimationFrame(loop);
+            })(0);
+        }
+    })();
+
+    /* ===== 投影模式检测（§8.4） ===== */
+    function isProjectionMode() {
+        return window.innerWidth >= 1920 ||
+               (window.innerWidth / window.innerHeight > 1.7);
+    }
+    function applyProjectionMode() {
+        document.body.classList.toggle('projection-mode', isProjectionMode());
+    }
+    applyProjectionMode();
+
+    /* ===== 整页滚动（fullpage-scroll：宽屏一滑一页，窄屏自然滚动） ===== */
+    var FULLPAGE_MIN_WIDTH = 768;      /* 窄于此宽度保持自然滚动 */
+    var PAGE_TURN_LOCK_MS  = 1000;     /* 翻页动画 + 节流锁 */
+    var pageLockUntil      = 0;
+
+    function prefersReducedMotion() {
+        return !!(window.matchMedia &&
+                  window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    function getPages() {
+        return Array.prototype.slice.call(
+            document.querySelectorAll('body > section, body > footer'));
+    }
+
+    function fullpageEnabled() {
+        return window.innerWidth >= FULLPAGE_MIN_WIDTH;
+    }
+
+    /* 挂/摘 html.fullpage 类（CSS 整页布局 + snap 兜底的开关） */
+    function applyFullpageMode() {
+        document.documentElement.classList.toggle('fullpage', fullpageEnabled());
+    }
+    applyFullpageMode();
+
+    /* 当前页 = 距视口顶最近的 section/footer */
+    function currentPageIndex() {
+        var pages = getPages();
+        var best = 0, bestDist = Infinity;
+        for (var i = 0; i < pages.length; i++) {
+            var d = Math.abs(pages[i].getBoundingClientRect().top);
+            if (d < bestDist) { bestDist = d; best = i; }
+        }
+        return best;
+    }
+
+    function goToPage(index) {
+        var pages = getPages();
+        if (index < 0 || index >= pages.length) return;
+        var target = pages[index];
+        if (!target) return;
+        pageLockUntil = Date.now() + PAGE_TURN_LOCK_MS;
+        var htmlEl = document.documentElement;
+        /* 动画期间暂停 CSS 吸附，避免与平滑滚动互相打断；动画后恢复作为兜底 */
+        htmlEl.style.scrollSnapType = 'none';
+        target.scrollIntoView({
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+            block: 'start'
+        });
+        setTimeout(function () { htmlEl.style.scrollSnapType = ''; }, PAGE_TURN_LOCK_MS - 100);
+    }
+
+    /* 滚轮一滑一页（JS 主导；scroll-snap 兜底漏网滚动） */
+    document.addEventListener('wheel', function (e) {
+        if (!fullpageEnabled()) return;              /* 窄屏自然滚动 */
+        var delta = e.deltaY;
+        if (e.deltaMode === 1) delta *= 33;          /* 行模式（Firefox 鼠标滚轮）归一化 */
+        else if (e.deltaMode === 2) delta *= window.innerHeight;  /* 页模式 */
+        if (Math.abs(delta) < 8) return;             /* 忽略触控板微漂移，交给 snap 回弹 */
+        e.preventDefault();
+        if (Date.now() < pageLockUntil) return;      /* 节流：翻页动画进行中 */
+        goToPage(currentPageIndex() + (delta > 0 ? 1 : -1));
+    }, { passive: false });
+
+    /* ===== 滚动渐入（§7.5 IntersectionObserver） ===== */
+    var revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+        var revealObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        revealEls.forEach(function (el) { revealObserver.observe(el); });
+    } else {
+        revealEls.forEach(function (el) { el.classList.add('visible'); });
+    }
+
+    /* ===== Tab 系统（§6） ===== */
+    var tabBtns     = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+    var tabPanels   = Array.prototype.slice.call(document.querySelectorAll('.tab-panel'));
+    var indicator   = document.getElementById('tabIndicator');
+    var hardwareSec = document.getElementById('hardware');
+    var currentTab  = 0;
+
+    /* 滑动指示器定位（水平 / 移动端纵向两态） */
+    function positionIndicator() {
+        if (!indicator || !tabBtns[currentTab]) return;
+        var btn = tabBtns[currentTab];
+        var vertical = window.innerWidth < 768;
+        if (vertical) {
+            indicator.style.left   = '';
+            indicator.style.width  = '';
+            indicator.style.top    = btn.offsetTop + 'px';
+            indicator.style.height = btn.offsetHeight + 'px';
+        } else {
+            indicator.style.top    = '';
+            indicator.style.height = '';
+            indicator.style.left   = btn.offsetLeft + 'px';
+            indicator.style.width  = btn.offsetWidth + 'px';
+        }
+    }
+
+    function switchTab(index) {
+        if (index < 0 || index >= tabBtns.length || index === currentTab) return;
+
+        tabBtns.forEach(function (btn, i) {
+            var isActive = (i === index);
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        tabPanels.forEach(function (panel, i) {
+            panel.classList.toggle('active', i === index);
+        });
+
+        currentTab = index;
+        positionIndicator();
+    }
+
+    tabBtns.forEach(function (btn, index) {
+        btn.addEventListener('click', function () { switchTab(index); });
+    });
+
+    /* ===== 键盘翻页（上下箭头 / PgUp / PgDn）与 Tab 左右箭头共存 ===== */
+    document.addEventListener('keydown', function (e) {
+        /* 硬件 Tab 左右箭头：仅在 Tab 区可见时生效 */
+        if (!hardwareSec) return;
+        var rect = hardwareSec.getBoundingClientRect();
+        var inHardware = rect.top < window.innerHeight && rect.bottom > 0;
+
+        /* 上下翻页（全页面） */
+        var isUp   = (e.key === 'ArrowUp'   || e.key === 'PageUp');
+        var isDown = (e.key === 'ArrowDown' || e.key === 'PageDown');
+        if (isUp || isDown) {
+            e.preventDefault();
+            if (Date.now() < pageLockUntil) return;
+            goToPage(currentPageIndex() + (isDown ? 1 : -1));
+            return;
+        }
+
+        /* Tab 左右切换（仅在硬件区可见时） */
+        if (inHardware) {
+            if (e.key === 'ArrowLeft')  { e.preventDefault(); switchTab(currentTab - 1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); switchTab(currentTab + 1); }
+        }
+    });
+
+    /* 触摸滑动切换（§6.1 移动端） */
+    var touchStartX = 0;
+    var tabContentEl = document.getElementById('tabContent');
+    if (tabContentEl) {
+        tabContentEl.addEventListener('touchstart', function (e) {
+            touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        tabContentEl.addEventListener('touchend', function (e) {
+            var dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 60) switchTab(currentTab + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+    }
+
+    /* ===== Hero 滚动提示（整页模式下翻到第 2 页） ===== */
+    var scrollHint = document.getElementById('scrollHint');
+    if (scrollHint) {
+        scrollHint.addEventListener('click', function () {
+            if (fullpageEnabled()) {
+                goToPage(1);
+            } else {
+                var target = document.getElementById('values');
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    }
+
+    /* 尺寸变化：重定位指示器 / 重检投影模式 / 重检整页模式 */
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+            applyProjectionMode();
+            applyFullpageMode();
+            positionIndicator();
+        }, 150);
+    });
+
+    /* 字体加载完成后按钮宽度会变，重定位一次指示器 */
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(positionIndicator);
+    }
+    positionIndicator();
+})();
+</script>
+</body>
+</html>

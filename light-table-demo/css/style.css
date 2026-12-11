@@ -132,12 +132,12 @@ body::before {
 
 .loose-print {
   position: absolute;
-  /* 横版相纸 288×196mm（3:2），比打印机（280mm）略大 */
-  width: calc(288 * var(--k));
-  height: calc(196 * var(--k));
-  /* 米白相纸：四边统一 6mm 白边，内容区 276×184mm 正好 3:2，视觉等宽 */
+  /* 横版相纸 130×87mm（3:2）——与打印机输出照片同尺寸 */
+  width: calc(130 * var(--k));
+  height: calc(87 * var(--k));
+  /* 米白相纸：四边统一 2.5mm 白边（与打印照片白边一致） */
   background: #f7f4ec;
-  padding: calc(6 * var(--k));
+  padding: calc(2.5 * var(--k));
   /* 右侧主光：投影落向左下，纸张厚度感 */
   box-shadow:
     -2px 3px 5px rgba(20, 12, 5, 0.40),
@@ -155,19 +155,31 @@ body::before {
   filter: saturate(0.96) contrast(0.98) brightness(0.99);
 }
 
-/* 竖版相纸 196×288mm（2:3）：02.jpg 竖着放，内容区 184×276mm 四边等宽 */
-.print-v { width: calc(196 * var(--k)); height: calc(288 * var(--k)); }
+/* 竖版相纸 87×130mm（2:3）——与打印机输出竖版照片同尺寸 */
+.print-v { width: calc(87 * var(--k)); height: calc(130 * var(--k)); }
 
-/* 散落位置：全部放在观片台左边缘之外，可超出画面不全露出 */
-.print-1 { left: calc(50% - 280 * var(--k) - 230 * var(--k)); top: 8%;  transform: rotate(-5deg); }
-.print-2 { left: calc(50% - 280 * var(--k) - 350 * var(--k)); top: 26%; transform: rotate(8deg); }
-.print-3 { left: calc(50% - 280 * var(--k) - 320 * var(--k)); top: 62%; transform: rotate(-7deg); }
+/* 散落位置：观片台左侧随意堆放的一堆照片（块状分布 + 横竖混放 + 随机角度 + 三层叠压）
+   偏移跨度 140mm（170~310），打破长条形；整体左移；相互散开 */
+/* 底层 z:1 —— 垫底散布 */
+.print-1  { left: calc(50% - 280 * var(--k) - 200 * var(--k)); top: 15%; transform: rotate(-6deg);  z-index: 1; }
+.print-2  { left: calc(50% - 280 * var(--k) - 290 * var(--k)); top: 28%; transform: rotate(9deg);   z-index: 1; }
+.print-5  { left: calc(50% - 280 * var(--k) - 310 * var(--k)); top: 10%; transform: rotate(-12deg); z-index: 1; }
+.print-6  { left: calc(50% - 280 * var(--k) - 175 * var(--k)); top: 62%; transform: rotate(14deg);  z-index: 1; }
+.print-10 { left: calc(50% - 280 * var(--k) - 300 * var(--k)); top: 68%; transform: rotate(-4deg);  z-index: 1; }
+/* 中层 z:2 —— 部分叠压 */
+.print-3  { left: calc(50% - 280 * var(--k) - 255 * var(--k)); top: 55%; transform: rotate(-8deg);  z-index: 2; }
+.print-4  { left: calc(50% - 280 * var(--k) - 170 * var(--k)); top: 40%; transform: rotate(5deg);   z-index: 2; }
+.print-8  { left: calc(50% - 280 * var(--k) - 280 * var(--k)); top: 45%; transform: rotate(7deg);   z-index: 2; }
+/* 上层 z:3 —— 堆顶 */
+.print-7  { left: calc(50% - 280 * var(--k) - 215 * var(--k)); top: 33%; transform: rotate(-15deg); z-index: 3; }
+.print-9  { left: calc(50% - 280 * var(--k) - 185 * var(--k)); top: 22%; transform: rotate(16deg);  z-index: 3; }
 
 /* --------------------------------------------------
    4. 观片台外壳（固定 4:3 横向，居中于实木桌面）
    -------------------------------------------------- */
 #table {
   position: fixed;
+  /* v18: 观片台回正中（照片组往左、打印机靠右，三 object 对称散开） */
   top: calc(50% - 40px); left: 50%;
   transform: translate(-50%, -50%);
   /* 台面尺寸：4:3 横向（560 × 420 mm），--k 由 JS 按视口计算 */
@@ -742,7 +754,7 @@ body::before {
    -------------------------------------------------- */
 #toolbar {
   position: fixed;
-  /* 工具栏与观片台水平居中对齐 */
+  /* v18: 工具栏与观片台水平居中对齐（观片台 left: 50%） */
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);

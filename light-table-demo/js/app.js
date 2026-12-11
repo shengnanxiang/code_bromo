@@ -284,8 +284,9 @@
   function computeViewport() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    // 台面固定 4:3，按视口取约束边；四周留暗房环境
-    let k = Math.min(vw * 0.90 / TABLE_W, vh * 0.78 / TABLE_H);
+    // 台面固定 4:3，按视口取约束边——宽高均收紧为 62%：
+    // 台面回正中后，左右两侧各留空间给散落照片（左）与打印机（右）
+    let k = Math.min(vw * 0.62 / TABLE_W, vh * 0.62 / TABLE_H);
     k = Math.max(0.9, Math.min(4.2, k));
     state.k = k;
     document.documentElement.style.setProperty('--k', k.toFixed(3) + 'px');

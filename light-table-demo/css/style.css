@@ -161,18 +161,18 @@ body::before {
 /* 散落位置：观片台左侧随意堆放的一堆照片（块状分布 + 横竖混放 + 随机角度 + 三层叠压）
    偏移跨度 140mm（170~310），打破长条形；整体左移；相互散开 */
 /* 底层 z:1 —— 垫底散布 */
-.print-1  { left: calc(50% - 280 * var(--k) - 200 * var(--k)); top: 15%; transform: rotate(-6deg);  z-index: 1; }
-.print-2  { left: calc(50% - 280 * var(--k) - 290 * var(--k)); top: 28%; transform: rotate(9deg);   z-index: 1; }
-.print-5  { left: calc(50% - 280 * var(--k) - 310 * var(--k)); top: 10%; transform: rotate(-12deg); z-index: 1; }
-.print-6  { left: calc(50% - 280 * var(--k) - 175 * var(--k)); top: 62%; transform: rotate(14deg);  z-index: 1; }
-.print-10 { left: calc(50% - 280 * var(--k) - 300 * var(--k)); top: 68%; transform: rotate(-4deg);  z-index: 1; }
+.print-1  { left: calc(50% - 280 * var(--k) - 220 * var(--k)); top: 15%; transform: rotate(-6deg);  z-index: 1; }
+.print-2  { left: calc(50% - 280 * var(--k) - 310 * var(--k)); top: 28%; transform: rotate(9deg);   z-index: 1; }
+.print-5  { left: calc(50% - 280 * var(--k) - 330 * var(--k)); top: 10%; transform: rotate(-12deg); z-index: 1; }
+.print-6  { left: calc(50% - 280 * var(--k) - 195 * var(--k)); top: 62%; transform: rotate(14deg);  z-index: 1; }
+.print-10 { left: calc(50% - 280 * var(--k) - 320 * var(--k)); top: 68%; transform: rotate(-4deg);  z-index: 1; }
 /* 中层 z:2 —— 部分叠压 */
-.print-3  { left: calc(50% - 280 * var(--k) - 255 * var(--k)); top: 55%; transform: rotate(-8deg);  z-index: 2; }
-.print-4  { left: calc(50% - 280 * var(--k) - 170 * var(--k)); top: 40%; transform: rotate(5deg);   z-index: 2; }
-.print-8  { left: calc(50% - 280 * var(--k) - 280 * var(--k)); top: 45%; transform: rotate(7deg);   z-index: 2; }
+.print-3  { left: calc(50% - 280 * var(--k) - 275 * var(--k)); top: 55%; transform: rotate(-8deg);  z-index: 2; }
+.print-4  { left: calc(50% - 280 * var(--k) - 190 * var(--k)); top: 40%; transform: rotate(5deg);   z-index: 2; }
+.print-8  { left: calc(50% - 280 * var(--k) - 300 * var(--k)); top: 45%; transform: rotate(7deg);   z-index: 2; }
 /* 上层 z:3 —— 堆顶 */
-.print-7  { left: calc(50% - 280 * var(--k) - 215 * var(--k)); top: 33%; transform: rotate(-15deg); z-index: 3; }
-.print-9  { left: calc(50% - 280 * var(--k) - 185 * var(--k)); top: 22%; transform: rotate(16deg);  z-index: 3; }
+.print-7  { left: calc(50% - 280 * var(--k) - 235 * var(--k)); top: 33%; transform: rotate(-15deg); z-index: 3; }
+.print-9  { left: calc(50% - 280 * var(--k) - 205 * var(--k)); top: 22%; transform: rotate(16deg);  z-index: 3; }
 
 /* --------------------------------------------------
    4. 观片台外壳（固定 4:3 横向，居中于实木桌面）
@@ -236,7 +236,7 @@ body::before {
   position: fixed;
   /* 底部与观片台底部对齐（观片台 top: 50%-40px，高 420mm → 底部在 50%-40px+210*k） */
   bottom: calc(50% + 40px - 210 * var(--k));
-  right: 2%;
+  right: 3.5%;
   /* 竖放长边 = 观片台短边 420mm × 2/3 = 280mm；图片正方形，宽=高 */
   height: calc(280 * var(--k));
   width: calc(280 * var(--k));
